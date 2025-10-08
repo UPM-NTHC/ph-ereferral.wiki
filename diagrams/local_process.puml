@@ -1,0 +1,72 @@
+@startuml
+title Local Workflow: Edit → Validate → QA → Commit & Push
+
+skinparam style strictuml
+skinparam activity {
+  BackgroundColor white
+  BorderColor #2E4057
+  StartColor #2ECC71
+  EndColor #2ECC71
+  DiamondBackgroundColor #F7F7F7
+  DiamondBorderColor #2E4057
+  ArrowColor #2E4057
+  FontName Arial
+}
+skinparam note {
+  BorderColor #A0A0A0
+  BackgroundColor #FFFFEE
+}
+
+partition "Developer (Editor)" {
+  start
+
+  repeat
+      repeat
+      :Edit FSH / IG files in editor;
+      note right
+        Observe immediate feedback where possible:
+        • Syntax highlighting & snippets
+        • Linting / schema validation (plugins)
+        • Quick-fix hints
+      end note
+    
+      :Run local validation builds;
+      note right
+        Typical commands:
+        • sushi . (FSH → FHIR resources)
+        • IG Publisher (local jar or wrapper)
+        Outputs:
+        • fsh-generated/resources
+        • output/qa.html
+        • output/site/*
+      end note
+    repeat while (Build & validation OK?) is (No)
+    ->Yes;
+    
+    :Serve or open local site for spot-checks;
+    :Review QA report (output/qa.html);
+  repeat while (QA clean (no errors; acceptable warnings)?) is (No)
+  ->Yes;
+}
+
+partition "Version Control" {
+  :Write a clear commit message;
+  :git add → commit → push to shared repo;
+  note right
+    Tips:
+    • Commit logically grouped changes
+    • Reference work item / ticket
+    • Keep messages actionable & concise
+  end note
+}
+
+stop
+
+legend right
+  Roles / Tools:
+  • Developer (Editor): VS Code (FSH extension), markdown tools
+  • Local Tooling: Sushi (FSH → FHIR), FHIR IG Publisher
+  • QA: output/qa.html (errors/warnings), local site preview
+  • VCS: Git (commit, push)
+endlegend
+@enduml
