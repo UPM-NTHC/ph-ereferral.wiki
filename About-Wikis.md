@@ -54,4 +54,7 @@ Recommended: [Communicate using Markdown](https://github.com/skills/communicate-
       * [Merge Plan](http://mermaid.js.org/syntax/gitgraph.html)
     * Whatever else...
 
+# Automation
+
+Since this is just a git repo with text, we can run scripts that generate reports into the wiki. This is great to find out what is going on. Since diagrams are also just text, we can have reports with diagrams.
 
