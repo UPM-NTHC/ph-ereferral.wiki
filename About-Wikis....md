@@ -4,7 +4,7 @@ This is a guideline for me to introduce the concept of wikis
 
 The image below was just snippet and pasted, no coding required.
 
-<img width="2490" height="317" alt="image" src="https://github.com/user-attachments/assets/8b802ce7-d34e-4174-8da7-bc632733911c" />
+<img alt="image" src="https://github.com/user-attachments/assets/8b802ce7-d34e-4174-8da7-bc632733911c" />
 
 # Main Takeaways: A tool for 'all the ongoing discussion'
 
