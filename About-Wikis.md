@@ -40,7 +40,7 @@ Recommended: [Communicate using Markdown](https://github.com/skills/communicate-
   * [Maps for PH topography](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-geojson-and-topojson-maps)
   * [3D Models for DICOM examples](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-stl-3d-models) - use [DicomToMesh](https://github.com/eidelen/DicomToMesh/)
   * [Diagrams](http://mermaid.js.org/)
-    * Managament
+    * Management
       * [Stakeholder Diagram](http://mermaid.js.org/syntax/quadrantChart.html)
       * [Brainstorming Mindmap](http://mermaid.js.org/syntax/mindmap.html)
       * [Visualising a project plan, e.g. from Todoist or Tickets](http://mermaid.js.org/syntax/gantt.html)
