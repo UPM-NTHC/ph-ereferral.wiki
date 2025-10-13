@@ -38,7 +38,7 @@ Recommended: [Communicate using Markdown](https://github.com/skills/communicate-
 
 * Use Cases:
   * [Maps for PH topography](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-geojson-and-topojson-maps)
-  * [3D Models for DICOM examples](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-stl-3d-models)
+  * [3D Models for DICOM examples](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-stl-3d-models) - use [DicomToMesh](https://github.com/eidelen/DicomToMesh/)
   * [Diagrams](http://mermaid.js.org/)
     * Managament
       * [Stakeholder Diagram](http://mermaid.js.org/syntax/quadrantChart.html)
