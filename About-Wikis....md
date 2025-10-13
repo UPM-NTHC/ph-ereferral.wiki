@@ -17,8 +17,8 @@ The image below was just snippet and pasted, no coding required.
 * [A Git repo](https://docs.github.com/en/communities/documenting-your-project-with-wikis/adding-or-editing-wiki-pages#adding-or-editing-wiki-pages-locally)
 * [A library in a server](https://github.com/github/markup)
   * Mostly [Github flavoured Markdown](https://github.github.com/gfm/) (it is used in the rest of Github as well)
-  * But you may also like other syntaxes []
-  * Like [AsciiDoc](https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/#includes)
+  * But you may also like [other syntaxes](https://github.com/github/markup#markups)
+  * Like [AsciiDoc](https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/#includes) for professional editing
 
 # Content
 
@@ -33,4 +33,22 @@ Recommended: [Communicate using Markdown](https://github.com/skills/communicate-
 
 * [Strong visuals](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)
 
-* 
+* Use Cases:
+  * [Maps for PH topography](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-geojson-and-topojson-maps)
+  * [3D Models for DICOM examples](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-stl-3d-models)
+  * [Diagrams](http://mermaid.js.org/)
+    * Managament
+      * [Stakeholder Diagram](http://mermaid.js.org/syntax/quadrantChart.html)
+      * [Brainstorming Mindmap](http://mermaid.js.org/syntax/mindmap.html)
+      * [Visualising a project plan, e.g. from Todoist or Tickets](http://mermaid.js.org/syntax/gantt.html)
+    * Clinical Development
+      * [Patient Journeys](http://mermaid.js.org/syntax/userJourney.html)
+      * [Process Flow](http://mermaid.js.org/syntax/flowchart.html)
+    * Technical Development
+      * [System Interaction](http://mermaid.js.org/syntax/sequenceDiagram.html)
+      * [Referral State](http://mermaid.js.org/syntax/stateDiagram.html)
+      * [Relations among Profiles and Resources](http://mermaid.js.org/syntax/classDiagram.html)
+      * [Merge Plan](http://mermaid.js.org/syntax/gitgraph.html)
+    * Whatever else...
+
+
