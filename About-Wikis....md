@@ -4,7 +4,7 @@ This is a guideline for me to introduce the concept of wikis
 
 The image below was just snippet and pasted, no coding required.
 
-<img alt="image" src="https://github.com/user-attachments/assets/8b802ce7-d34e-4174-8da7-bc632733911c" />
+<img alt="view of the github wiki page editing bar" src="https://github.com/user-attachments/assets/8b802ce7-d34e-4174-8da7-bc632733911c" />
 
 # Main Takeaways: A tool for 'all the ongoing discussion'
 
@@ -19,6 +19,9 @@ The image below was just snippet and pasted, no coding required.
   * Mostly [Github flavoured Markdown](https://github.github.com/gfm/) (it is used in the rest of Github as well)
   * But you may also like [other syntaxes](https://github.com/github/markup#markups)
   * Like [AsciiDoc](https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/#includes) for professional editing
+
+<img alt="screenshot of the github wiki checked out as a repo in Eclipse with history" src="https://github.com/user-attachments/assets/cf136254-ea81-485e-9712-ef985e32bba8" />
+
 
 # Content
 
