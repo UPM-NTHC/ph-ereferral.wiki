@@ -41,7 +41,7 @@ Recommended: [Communicate using Markdown](https://github.com/skills/communicate-
   * [3D Models for DICOM examples](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-stl-3d-models) - use [DicomToMesh](https://github.com/eidelen/DicomToMesh/)
   * [Diagrams](http://mermaid.js.org/)
     * Management
-      * [Stakeholder Diagram](http://mermaid.js.org/syntax/quadrantChart.html)
+      * [Stakeholder Diagram](http://mermaid.js.org/syntax/quadrantChart.html) - [Standard Stakeholder Mapping](https://en.wikipedia.org/wiki/Stakeholder_analysis#Stakeholder_mapping)
       * [Brainstorming Mindmap](http://mermaid.js.org/syntax/mindmap.html)
       * [Visualising a project plan, e.g. from Todoist or Tickets](http://mermaid.js.org/syntax/gantt.html)
     * Clinical Development
