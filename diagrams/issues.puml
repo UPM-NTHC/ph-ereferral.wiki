@@ -31,6 +31,16 @@ skinparam class {
   BorderColor<<Commit>> #FF8F00
 }
 
+skinparam class {
+  BackgroundColor<<Draft>> #E0F7FA
+  BorderColor<<Draft>> #00ACC1
+}
+
+skinparam class {
+  BackgroundColor<<IssueItem>> #E1F5FE
+  BorderColor<<IssueItem>> #0288D1
+}
+
 note as N1
   <b>Legend</b>
   <color:#1565C0>■</color> <b>Blue zone</b>: Repository-scoped entities
@@ -39,6 +49,8 @@ note as N1
     (separate from repository)
   <color:#8E24AA>■</color> <b>Purple highlight</b>: Issue → Branch → PR cycle
   <color:#FF8F00>■</color> <b>Amber highlight</b>: Commit (version history)
+  <color:#00ACC1>■</color> <b>Cyan highlight</b>: DraftItem (planning start)
+  <color:#0288D1>■</color> <b>Light blue highlight</b>: IssueItem (linked)
   <color:#2E7D32>■</color> <b>Green highlight</b>: Issue linking
     (IssueLink with LinkType values)
   <color:#2E7D32>━━</color> <b>Bold green line</b>: Parent/child hierarchy
@@ -200,11 +212,41 @@ class Project {
   PUBLIC
 }
 
-class ProjectItem {
+abstract class ProjectItem {
   +id: String
   +createdAt: DateTime
   +archived: Boolean
 }
+
+class DraftItem <<Draft>> {
+  +title: String
+  +body: String?
+}
+
+abstract class LinkedItem {
+}
+
+class IssueItem <<IssueItem>> {
+}
+
+class PullRequestItem {
+}
+
+note as PlanningNote
+  <b>Top-Level Planning Workflow</b>
+  1. Start by <b>drafting</b> items in the project
+  2. Create <b>Issue</b> in repository
+  3. <b>Attach</b> the Issue to convert
+     DraftItem → IssueItem
+end note
+
+DraftItem .. PlanningNote
+PlanningNote .. IssueItem
+
+ProjectItem <|-- DraftItem
+ProjectItem <|-- LinkedItem
+LinkedItem <|-- IssueItem
+LinkedItem <|-- PullRequestItem
 
 class FieldDefinition {
   +id: String
@@ -267,13 +309,13 @@ Issue "0..1" <--[bold,#2E7D32] "0..*" Issue : <b>parent / children</b>
 '========================
 ' Project model: project contains items; item can reference Issue or PR
 Project "1" o-- "*" ProjectItem
-ProjectItem "0..1" --> Issue : issue
-ProjectItem "0..1" --> PullRequest : pullRequest
+IssueItem "0..1" --> Issue : issue
+PullRequestItem "0..1" --> PullRequest : pullRequest
 
 ' Custom fields: defined on Project, values stored per ProjectItem
 Project "1" o-- "*" FieldDefinition
-FieldDefinition "0..*" o-- "*" FieldOption : (for SINGLE_SELECT)
-ProjectItem "1" o-- "*" FieldValue
-FieldValue "*" --> "1" FieldDefinition
+FieldDefinition "0..*" o-le- "*" FieldOption : (for SINGLE_SELECT)
+ProjectItem "1" o-le- "*" FieldValue
+FieldValue "*" -le-> "1" FieldDefinition
 
 @enduml
