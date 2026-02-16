@@ -26,6 +26,11 @@ skinparam class {
   BorderColor<<Cycle>> #8E24AA
 }
 
+skinparam class {
+  BackgroundColor<<Commit>> #FFF8E1
+  BorderColor<<Commit>> #FF8F00
+}
+
 note as N1
   <b>Legend</b>
   <color:#1565C0>■</color> <b>Blue zone</b>: Repository-scoped entities
@@ -33,6 +38,7 @@ note as N1
   <color:#E65100>■</color> <b>Orange zone</b>: Project-scoped entities
     (separate from repository)
   <color:#8E24AA>■</color> <b>Purple highlight</b>: Issue → Branch → PR cycle
+  <color:#FF8F00>■</color> <b>Amber highlight</b>: Commit (version history)
   <color:#2E7D32>■</color> <b>Green highlight</b>: Issue linking
     (IssueLink with LinkType values)
   <color:#2E7D32>━━</color> <b>Bold green line</b>: Parent/child hierarchy
@@ -42,11 +48,8 @@ end note
 ' Repository-scoped entities
 '========================
 package "Repository Scope" <<Repository>> {
-class Repository {
-  +id: String
-  +name: String
-  +url: String
-}
+
+
 
 class Issue <<Cycle>> {
   +id: String
@@ -57,6 +60,7 @@ class Issue <<Cycle>> {
   +createdAt: DateTime
   +updatedAt: DateTime
   +closedAt: DateTime?
+  +/linkedIssues: IssueLink[*]
   ..IssueState..
   OPEN
   CLOSED
@@ -88,7 +92,7 @@ class Branch <<Cycle>> {
   +headCommitSha: String
 }
 
-class Commit {
+class Commit <<Commit>> {
   +sha: String
   +message: String
   +author: String
@@ -162,6 +166,23 @@ class IssueLink <<Link>> {
   DUPLICATES
 }
 
+note as RepoNote
+  <b>Repository</b>
+  A GitHub repository that contains
+  all the entities in this scope.
+  --
+  <b>Attributes:</b>
+  • id: String
+  • name: String
+  • url: String
+  --
+  <b>Contains:</b>
+  • Issues, Pull Requests
+  • Branches, Commits
+  • Labels, Milestones
+  • Users (contributors)
+end note
+
 }
 
 '========================
@@ -173,9 +194,7 @@ class Project {
   +name: String
   +visibility: Visibility
   +createdAt: DateTime
-}
-
-enum Visibility {
+  ..Visibility..
   PRIVATE
   INTERNAL
   PUBLIC
@@ -191,9 +210,7 @@ class FieldDefinition {
   +id: String
   +name: String
   +type: FieldType
-}
-
-enum FieldType {
+  ..FieldType..
   TEXT
   NUMBER
   DATE
@@ -220,32 +237,25 @@ class FieldValue {
 '========================
 ' Relationships
 '========================
-Repository "1" o-- "*" Issue
-Repository "1" o-- "*" PullRequest
-Repository "1" o-- "*" Label
-Repository "1" o-- "*" Milestone
-Repository "1" o-- "*" Branch
-Repository "1" o-- "*" Commit
 
 ' Branch relationships (Issue → Branch → PR Cycle)
 Branch "1" o-- "*" Commit : contains
-PullRequest "*" -[#8E24AA,bold]-> "1" Branch : head (source)
+PullRequest "*" -left[#8E24AA,bold]-> "1" Branch : head (source)
 PullRequest "*" -[#8E24AA,bold]-> "1" Branch : base (target)
 Issue "0..*" -[#8E24AA,bold]-> "0..1" Branch : linked branch
 
 Issue "*" --> "1" User : author
 Issue "*" --> "*" User : assignees
-Issue "*" --> "*" Label : labels
-Issue "*" --> "0..1" Milestone : milestone
+Issue "*" -le-> "*" Label : labels
+Issue "*" -up-> "0..1" Milestone : milestone
 
 Issue "1" o-- "*" Comment
 Comment "*" --> "1" User : author
 
-Issue "1" o-- "*" IssueEvent
+Issue "1" o-le- "*" IssueEvent
 IssueEvent "*" --> "0..1" User : actor
 
 ' Issue-to-issue relationships (blocks/duplicates/etc.)
-Issue "1" -- "0..*" IssueLink : outgoing
 IssueLink "1" --> "1" Issue : source
 IssueLink "1" --> "1" Issue : target
 
