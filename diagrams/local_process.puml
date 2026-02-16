@@ -39,6 +39,9 @@ partition "Developer (Editor)" {
         • fsh-generated/resources
         • output/qa.html
         • output/site/*
+        
+        🔔 Optional: Desktop notification
+        on build completion
       end note
     repeat while (Build & validation OK?) is (No)
     ->Yes;
@@ -51,12 +54,17 @@ partition "Developer (Editor)" {
 
 partition "Version Control" {
   :Write a clear commit message;
-  :git add → commit → push to shared repo;
+  :🔔 git add → commit → push to shared repo;
   note right
     Tips:
     • Commit logically grouped changes
     • Reference work item / ticket
     • Keep messages actionable & concise
+    
+    🔔 Push triggers remote notifications:
+    • GitHub webhooks
+    • CI/CD pipeline start
+    • Team channel updates
   end note
 }
 

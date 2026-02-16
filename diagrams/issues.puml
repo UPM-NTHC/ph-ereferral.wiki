@@ -1,0 +1,269 @@
+@startuml
+title Issue System (GitHub-style) - Core Domain Model
+skinparam style strictuml
+
+hide empty members
+
+skinparam package {
+  BackgroundColor<<Repository>> #E3F2FD
+  BorderColor<<Repository>> #1565C0
+  BackgroundColor<<Project>> #FFF3E0
+  BorderColor<<Project>> #E65100
+}
+
+skinparam class {
+  BackgroundColor white
+  BorderColor #2E4057
+}
+
+skinparam class {
+  BackgroundColor<<Link>> #E8F5E9
+  BorderColor<<Link>> #2E7D32
+}
+
+skinparam class {
+  BackgroundColor<<Cycle>> #F3E5F5
+  BorderColor<<Cycle>> #8E24AA
+}
+
+note as N1
+  <b>Legend</b>
+  <color:#1565C0>■</color> <b>Blue zone</b>: Repository-scoped entities
+    (Issues, PRs, Branches, Commits, Labels, Milestones, etc.)
+  <color:#E65100>■</color> <b>Orange zone</b>: Project-scoped entities
+    (separate from repository)
+  <color:#8E24AA>■</color> <b>Purple highlight</b>: Issue → Branch → PR cycle
+  <color:#2E7D32>■</color> <b>Green highlight</b>: Issue linking
+    (IssueLink with LinkType values)
+  <color:#2E7D32>━━</color> <b>Bold green line</b>: Parent/child hierarchy
+end note
+
+'========================
+' Repository-scoped entities
+'========================
+package "Repository Scope" <<Repository>> {
+class Repository {
+  +id: String
+  +name: String
+  +url: String
+}
+
+class Issue <<Cycle>> {
+  +id: String
+  +number: int
+  +title: String
+  +body: String
+  +state: IssueState
+  +createdAt: DateTime
+  +updatedAt: DateTime
+  +closedAt: DateTime?
+  ..IssueState..
+  OPEN
+  CLOSED
+  --
+  +close(): void
+  +reopen(): void
+  +linkToProject(project: Project): void
+  +unlinkFromProject(project: Project): void
+}
+
+class PullRequest <<Cycle>> {
+  +id: String
+  +number: int
+  +title: String
+  +state: PullRequestState
+  +createdAt: DateTime
+  +mergedAt: DateTime?
+  +closedAt: DateTime?
+  ..PullRequestState..
+  OPEN
+  CLOSED
+  MERGED
+}
+
+class Branch <<Cycle>> {
+  +name: String
+  +isDefault: Boolean
+  +isProtected: Boolean
+  +headCommitSha: String
+}
+
+class Commit {
+  +sha: String
+  +message: String
+  +author: String
+  +createdAt: DateTime
+}
+
+class User {
+  +id: String
+  +login: String
+  +displayName: String
+  --
+  +assign(issue: Issue): void
+  +unassign(issue: Issue): void
+}
+
+class Label {
+  +id: String
+  +name: String
+  +color: String
+  +description: String?
+  --
+  +apply(issue: Issue): void
+  +remove(issue: Issue): void
+}
+
+class Milestone {
+  +id: String
+  +title: String
+  +description: String?
+  +dueOn: DateTime?
+  +state: MilestoneState
+  ..MilestoneState..
+  OPEN
+  CLOSED
+  --
+  +set(issue: Issue): void
+  +unset(issue: Issue): void
+}
+
+class Comment {
+  +id: String
+  +body: String
+  +createdAt: DateTime
+}
+
+class IssueEvent {
+  +id: String
+  +createdAt: DateTime
+  +details: String?
+  +type: EventType
+  ..EventType..
+  LABELED
+  UNLABELED
+  ASSIGNED
+  UNASSIGNED
+  MILESTONED
+  DEMILESTONED
+  CLOSED
+  REOPENED
+  LINKED_TO_PROJECT
+  UNLINKED_FROM_PROJECT
+}
+
+class IssueLink <<Link>> {
+  +id: String
+  +type: LinkType
+  ..LinkType..
+  BLOCKS
+  IS_BLOCKED_BY
+  RELATES_TO
+  DUPLICATES
+}
+
+}
+
+'========================
+' Project-scoped entities (separate from repository)
+'========================
+package "Project Scope" <<Project>> {
+class Project {
+  +id: String
+  +name: String
+  +visibility: Visibility
+  +createdAt: DateTime
+}
+
+enum Visibility {
+  PRIVATE
+  INTERNAL
+  PUBLIC
+}
+
+class ProjectItem {
+  +id: String
+  +createdAt: DateTime
+  +archived: Boolean
+}
+
+class FieldDefinition {
+  +id: String
+  +name: String
+  +type: FieldType
+}
+
+enum FieldType {
+  TEXT
+  NUMBER
+  DATE
+  SINGLE_SELECT
+  ITERATION
+}
+
+class FieldOption {
+  +id: String
+  +name: String
+  +color: String?
+  +description: String?
+}
+
+class FieldValue {
+  +id: String
+  +textValue: String?
+  +numberValue: Decimal?
+  +dateValue: Date?
+}
+
+}
+
+'========================
+' Relationships
+'========================
+Repository "1" o-- "*" Issue
+Repository "1" o-- "*" PullRequest
+Repository "1" o-- "*" Label
+Repository "1" o-- "*" Milestone
+Repository "1" o-- "*" Branch
+Repository "1" o-- "*" Commit
+
+' Branch relationships (Issue → Branch → PR Cycle)
+Branch "1" o-- "*" Commit : contains
+PullRequest "*" -[#8E24AA,bold]-> "1" Branch : head (source)
+PullRequest "*" -[#8E24AA,bold]-> "1" Branch : base (target)
+Issue "0..*" -[#8E24AA,bold]-> "0..1" Branch : linked branch
+
+Issue "*" --> "1" User : author
+Issue "*" --> "*" User : assignees
+Issue "*" --> "*" Label : labels
+Issue "*" --> "0..1" Milestone : milestone
+
+Issue "1" o-- "*" Comment
+Comment "*" --> "1" User : author
+
+Issue "1" o-- "*" IssueEvent
+IssueEvent "*" --> "0..1" User : actor
+
+' Issue-to-issue relationships (blocks/duplicates/etc.)
+Issue "1" -- "0..*" IssueLink : outgoing
+IssueLink "1" --> "1" Issue : source
+IssueLink "1" --> "1" Issue : target
+
+' Sub-issues / hierarchy
+Issue "0..1" <--[bold,#2E7D32] "0..*" Issue : <b>parent / children</b>
+
+'========================
+' Cross-scope relationships (Project ↔ Repository)
+'========================
+' Project model: project contains items; item can reference Issue or PR
+Project "1" o-- "*" ProjectItem
+ProjectItem "0..1" --> Issue : issue
+ProjectItem "0..1" --> PullRequest : pullRequest
+
+' Custom fields: defined on Project, values stored per ProjectItem
+Project "1" o-- "*" FieldDefinition
+FieldDefinition "0..*" o-- "*" FieldOption : (for SINGLE_SELECT)
+ProjectItem "1" o-- "*" FieldValue
+FieldValue "*" --> "1" FieldDefinition
+
+@enduml

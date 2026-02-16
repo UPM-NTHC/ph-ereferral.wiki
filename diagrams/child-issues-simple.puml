@@ -1,0 +1,153 @@
+@startuml
+title Philippines eReferral — Issue Hierarchy (Repository-scoped)
+
+'========================
+' Context objects
+'========================
+object repoPH {
+  kind = "Repository"
+  name = "UP-Manila-SILab/ph-ereferral"
+}
+
+'========================
+' Label instances
+'========================
+object lbl_story {
+  kind = "Label"
+  name = "type:user-story"
+  color = "blue"
+}
+object lbl_data {
+  kind = "Label"
+  name = "area:test-data"
+  color = "teal"
+}
+object lbl_tests {
+  kind = "Label"
+  name = "area:testing"
+  color = "purple"
+}
+object lbl_conformance {
+  kind = "Label"
+  name = "area:ig-conformance"
+  color = "orange"
+}
+object lbl_fhir {
+  kind = "Label"
+  name = "tag:FHIR"
+  color = "green"
+}
+
+'========================
+' Issue instances (tickets)
+'========================
+object I101 {
+  kind   = "Issue"
+  number = 101
+  title  = "User Story: Create eReferral from facility to specialist"
+  state  = "OPEN"
+}
+
+object I102 {
+  kind   = "Issue"
+  number = 102
+  title  = "Task: Write user story + acceptance criteria + workflow narrative"
+  state  = "CLOSED"
+}
+
+object I110 {
+  kind   = "Issue"
+  number = 110
+  title  = "Task: Create example data set (Patient, Practitioner, Organization)"
+  state  = "OPEN"
+}
+
+object I111 {
+  kind   = "Issue"
+  number = 111
+  title  = "Task: Add ServiceRequest-based eReferral example + supporting Encounter"
+  state  = "OPEN"
+}
+
+object I120 {
+  kind   = "Issue"
+  number = 120
+  title  = "Task: Create tests for Must Support elements + references (Inferno-style)"
+  state  = "OPEN"
+}
+
+object I121 {
+  kind   = "Issue"
+  number = 121
+  title  = "Task: Add negative tests (missing identifiers, invalid codes, suppressed data)"
+  state  = "OPEN"
+}
+
+object I130 {
+  kind   = "Issue"
+  number = 130
+  title  = "Task: Create conformance resources (Profiles, ValueSets, CapabilityStatement)"
+  state  = "OPEN"
+}
+
+object I131 {
+  kind   = "Issue"
+  number = 131
+  title  = "Task: Create conformant example instances + validate against profiles"
+  state  = "OPEN"
+}
+
+'========================
+' Relationships
+'========================
+
+' Repository owns issues
+repoPH *-- I101
+repoPH *-- I102
+repoPH *-- I110
+repoPH *-- I111
+repoPH *-- I120
+repoPH *-- I121
+repoPH *-- I130
+repoPH *-- I131
+
+' Repository owns labels
+repoPH *-- lbl_story
+repoPH *-- lbl_data
+repoPH *-- lbl_tests
+repoPH *-- lbl_conformance
+repoPH *-- lbl_fhir
+
+' Parent-child hierarchy (I101 is the parent user story)
+I101 *-[#2E7D32,bold]-> I102 : child
+I101 *-[#2E7D32,bold]-> I110 : child
+I101 *-[#2E7D32,bold]-> I111 : child
+I101 *-[#2E7D32,bold]-> I120 : child
+I101 *-[#2E7D32,bold]-> I121 : child
+I101 *-[#2E7D32,bold]-> I130 : child
+I101 *-[#2E7D32,bold]-> I131 : child
+
+' Labels applied to issues
+I101 ..> lbl_story
+I101 ..> lbl_fhir
+I102 ..> lbl_story
+I110 ..> lbl_data
+I111 ..> lbl_data
+I111 ..> lbl_fhir
+I120 ..> lbl_tests
+I121 ..> lbl_tests
+I130 ..> lbl_conformance
+I130 ..> lbl_fhir
+I131 ..> lbl_conformance
+I131 ..> lbl_fhir
+
+legend right
+  <b>Legend</b>
+  • <b>I101</b>: Parent user story issue
+  • <b>I102–I131</b>: Child task issues
+  • <color:#2E7D32>━━</color> <b>Bold green</b>: Parent/child hierarchy
+  • Labels: type, area, tag classifications
+  • All entities are repository-scoped (no Project)
+end legend
+
+@enduml

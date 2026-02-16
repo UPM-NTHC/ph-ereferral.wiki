@@ -16,6 +16,11 @@ skinparam note {
   BorderColor #A0A0A0
   BackgroundColor #FFFFEE
 }
+skinparam partition {
+  BorderColor #2E4057
+  BorderColor<<Cycle>> #8E24AA
+  BackgroundColor<<Cycle>> #F3E5F5
+}
 skinparam legend {
   BackgroundColor #F5F7FA
   BorderColor #CBD5E1
@@ -39,12 +44,12 @@ partition "Product / Domain" {
 }
 
 partition "Repository (GitHub)" {
-  :Create GitHub Issue or Discussion
+  :🔔 Create GitHub Issue or Discussion
     with the user story;
-  :Notify contributors (tag team/people,
+  :🔔 Notify contributors (tag team/people,
     apply labels for triage/review);
   repeat
-    :Collaborative discussion;
+    :🔔 Collaborative discussion;
     :Detail issue until it meets
       Definition of Ready (DoR)
       — include examples, test plan,
@@ -53,11 +58,19 @@ partition "Repository (GitHub)" {
       or park/close if out of scope;
   repeat while (Meets DoR?) is (No)
   ->Yes;
+  note right
+    🔔 Notify when DoR is met
+    (label change or status update)
+  end note
 }
 
-partition "Development" {
+partition "Development" <<Cycle>> {
   :Create a branch from the issue
     (e.g., feature/123-short-slug);
+  note right
+    <color:#8E24AA><b>Issue → Branch → PR Cycle</b></color>
+    Branch is linked to Issue
+  end note
   :Clone/checkout branch locally
     and implement changes;
   repeat
@@ -67,30 +80,37 @@ partition "Development" {
   ->Yes;
 }
 
-partition "CI / Integration" {
+partition "CI / Integration" <<Cycle>> {
   repeat
     :Rebase/merge from default branch (main)
       and resolve conflicts;
-    :Run CI checks (build, lint, sushi, IG Publisher,
+    :🔔 Run CI checks (build, lint, sushi, IG Publisher,
       unit/integration tests);
     :Fix issues (tests, validation, conflicts)
       and push updates;
   repeat while (CI green & mergeable to main?) is (No)
   ->Yes;
+  note right
+    🔔 Notify on CI pass/fail
+    (GitHub Actions, Slack bot)
+  end note
 }
 
-partition "Reviewers / Maintainers" {
-  :Open Pull Request and request reviewers;
+partition "Reviewers / Maintainers" <<Cycle>> {
+  :🔔 Open Pull Request and request reviewers;
   repeat
-    :Discussion & review comments;
+    :🔔 Discussion & review comments;
     if ("Unworkable?") then (Yes)
-      :Abandon branch and close PR/issue with rationale;
+      :🔔 Abandon branch and close PR/issue with rationale;
       stop
     else (No)
       :Rework per feedback and push updates;
     endif
   repeat while (Approved?) is (No)
   ->Yes;
+  note right
+    🔔 Notify on approval
+  end note
 }
 
 partition "Repository (GitHub)" {
@@ -104,9 +124,10 @@ legend right
   Roles & Areas:
   • Product/Domain: Persona & user story definition
   • Repository (GitHub): Issue/Discussion, labels, notifications
-  • Development: Branching, local work, regular pushes
-  • CI/Integration: Rebase, validation, CI checks (SUSHI, IG Publisher)
-  • Reviewers/Maintainers: PR review, approvals, or abandonment
+  • <color:#8E24AA>■</color> <b>Issue → Branch → PR Cycle</b> (purple highlight):
+    - Development: Branching, local work, regular pushes
+    - CI/Integration: Rebase, validation, CI checks (SUSHI, IG Publisher)
+    - Reviewers/Maintainers: PR review, approvals, or abandonment
 
   Notes:
   • Definition of Ready should include examples, test procedure,
