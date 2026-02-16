@@ -41,6 +41,11 @@ skinparam class {
   BorderColor<<IssueItem>> #0288D1
 }
 
+skinparam class {
+  BackgroundColor<<PRItem>> #EDE7F6
+  BorderColor<<PRItem>> #5E35B1
+}
+
 note as N1
   <b>Legend</b>
   <color:#1565C0>■</color> <b>Blue zone</b>: Repository-scoped entities
@@ -51,6 +56,7 @@ note as N1
   <color:#FF8F00>■</color> <b>Amber highlight</b>: Commit (version history)
   <color:#00ACC1>■</color> <b>Cyan highlight</b>: DraftItem (planning start)
   <color:#0288D1>■</color> <b>Light blue highlight</b>: IssueItem (linked)
+  <color:#5E35B1>■</color> <b>Indigo highlight</b>: PullRequestItem (visibility/monitoring)
   <color:#2E7D32>■</color> <b>Green highlight</b>: Issue linking
     (IssueLink with LinkType values)
   <color:#2E7D32>━━</color> <b>Bold green line</b>: Parent/child hierarchy
@@ -201,16 +207,7 @@ end note
 ' Project-scoped entities (separate from repository)
 '========================
 package "Project Scope" <<Project>> {
-class Project {
-  +id: String
-  +name: String
-  +visibility: Visibility
-  +createdAt: DateTime
-  ..Visibility..
-  PRIVATE
-  INTERNAL
-  PUBLIC
-}
+
 
 abstract class ProjectItem {
   +id: String
@@ -229,8 +226,15 @@ abstract class LinkedItem {
 class IssueItem <<IssueItem>> {
 }
 
-class PullRequestItem {
+class PullRequestItem <<PRItem>> {
 }
+
+note right of PullRequestItem
+  <b>Work Visibility Point</b>
+  PRs provide visibility into
+  work state and allow
+  production monitoring
+end note
 
 note as PlanningNote
   <b>Top-Level Planning Workflow</b>
@@ -257,7 +261,13 @@ class FieldDefinition {
   NUMBER
   DATE
   SINGLE_SELECT
-  ITERATION
+}
+
+class Iteration {
+  +id: String
+  +title: String
+  +startDate: Date
+  +endDate: Date
 }
 
 class FieldOption {
@@ -273,6 +283,27 @@ class FieldValue {
   +numberValue: Decimal?
   +dateValue: Date?
 }
+
+note as ProjectNote
+  <b>Project</b>
+  A GitHub Project (v2) for planning
+  and tracking work across repositories.
+  --
+  <b>Attributes:</b>
+  • id: String
+  • name: String
+  • visibility: Visibility
+  • createdAt: DateTime
+  --
+  <b>Visibility:</b>
+  PRIVATE | INTERNAL | PUBLIC
+  --
+  <b>Contains:</b>
+  • ProjectItems (Draft, Issue, PR)
+  • FieldDefinitions (custom fields)
+  • Iterations (sprints)
+end note
+
 
 }
 
@@ -307,15 +338,14 @@ Issue "0..1" <--[bold,#2E7D32] "0..*" Issue : <b>parent / children</b>
 '========================
 ' Cross-scope relationships (Project ↔ Repository)
 '========================
-' Project model: project contains items; item can reference Issue or PR
-Project "1" o-- "*" ProjectItem
+' Project items reference repository entities
 IssueItem "0..1" --> Issue : issue
 PullRequestItem "0..1" --> PullRequest : pullRequest
 
-' Custom fields: defined on Project, values stored per ProjectItem
-Project "1" o-- "*" FieldDefinition
-FieldDefinition "0..*" o-le- "*" FieldOption : (for SINGLE_SELECT)
-ProjectItem "1" o-le- "*" FieldValue
-FieldValue "*" -le-> "1" FieldDefinition
+' Custom fields and iterations
+FieldDefinition "0..*" o-ri- "*" FieldOption : (for SINGLE_SELECT)
+ProjectItem "1" o-ri- "*" FieldValue
+ProjectItem "*" -le-> "0..1" Iteration : assigned
+FieldValue "*" -ri-> "1" FieldDefinition
 
 @enduml
