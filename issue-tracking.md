@@ -2,6 +2,21 @@ GitHub gives you several **orthogonal mechanisms** to organise “tickets” (Is
 
 ***
 
+## Domain model at a glance
+
+The diagram below (source: [`diagrams/issues.puml`](diagrams/issues.puml)) is a PlantUML class diagram of the GitHub-style issue/project domain model discussed on this page. It shows the same split described below in visual form:
+
+* **Blue zone** — repository-scoped entities: `Issue`, `PullRequest`, `Branch`, `Commit`, `Label`, `Milestone`, `Comment`, `IssueEvent`.
+* **Orange zone** — project-scoped entities (GitHub Projects v2, separate from the repository): `Project`, `ProjectItem` (and its `DraftItem`/`IssueItem`/`PullRequestItem` subtypes), `FieldDefinition`, `FieldOption`, `FieldValue`, `Iteration`.
+* **Purple highlight** — the Issue → Branch → PR cycle.
+* **Green bold line** — the parent/child sub-issue hierarchy.
+
+This is why, as section 5 below explains, custom field values live on `ProjectItem` rather than on `Issue` itself — the diagram makes that separation between the two scopes explicit.
+
+![GitHub Issue/Project domain model class diagram](diagrams/issues.png)
+
+***
+
 ## 1. Ticket state (Issue lifecycle)
 
 ### Open / Closed (core state)

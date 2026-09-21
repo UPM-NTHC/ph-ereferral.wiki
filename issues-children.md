@@ -4,6 +4,22 @@ Here are the precise, documented limits and what they mean in practice.
 
 ***
 
+## Worked example: PH eReferral issue hierarchy
+
+The two object diagrams below apply the sub-issue model to a concrete slice of the PH eReferral backlog: a parent user-story issue (`I101`) with child task issues covering test data, tests, and conformance artefacts.
+
+* [`diagrams/child-issues-simple.puml`](diagrams/child-issues-simple.puml) — repository-scoped only: issues, labels, and the parent/child links between them.
+
+  ![PH eReferral issue hierarchy — repository scope only](diagrams/child-issues-simple.png)
+
+* [`diagrams/child-issues.puml`](diagrams/child-issues.puml) — the same hierarchy extended with the Project-scope objects (`Project`, `ProjectItem`, `Status` field values), showing how each issue is also tracked as a project item with its own board status.
+
+  ![PH eReferral issue hierarchy with Project tracking](diagrams/child-issues.png)
+
+Both diagrams use bold green arrows for the parent/child relationship, matching the convention in the [core domain model](issue-tracking) diagram.
+
+***
+
 ## Maximum depth: **8 levels**
 
 GitHub explicitly documents that:

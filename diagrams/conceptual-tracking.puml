@@ -1,0 +1,106 @@
+@startuml
+title Conceptual Model: User Story → Tests → Data → Implementation → Conformance
+
+skinparam classAttributeIconSize 0
+hide methods
+
+'========================
+' Core intent
+'========================
+class UserStory {
+  +id
+  +title
+  +narrative
+  +acceptanceCriteria
+}
+
+'========================
+' Test definition layer
+'========================
+class TestDescription {
+  +id
+  +name
+  +purpose
+  +expectedOutcome
+}
+
+class TestCase {
+  +id
+  +name
+  +scenario
+  +assertions
+}
+
+'========================
+' Test data layer
+'========================
+class TestDataSet {
+  +id
+  +name
+  +description
+}
+
+class TestDataItem {
+  +id
+  +type
+  +description
+}
+
+class TestDataElement {
+  +path
+  +value
+  +constraint
+}
+
+'========================
+' Execution layer
+'========================
+class TestImplementation {
+  +id
+  +technology
+  +location
+}
+
+'========================
+' Conformance layer
+'========================
+class ConformanceResource {
+  +id
+  +kind
+  +scope
+}
+
+class Constraint {
+  +id
+  +expression
+  +severity
+}
+
+'========================
+' Relationships
+'========================
+
+' User story defines intent
+UserStory "1" --> "1..*" TestDescription : motivates
+
+' Test descriptions are refined into concrete cases
+TestDescription "1" --> "1..*" TestCase : defines
+
+' Test cases rely on test data
+TestCase "1" --> "1" TestDataSet : uses
+
+' Test data is hierarchical
+TestDataSet "1" o-- "1..*" TestDataItem : contains
+TestDataItem "1" o-- "0..*" TestDataElement : composed of
+
+' Test cases are executed by an implementation
+TestCase "1" --> "1" TestImplementation : executed by
+
+' Conformance governs correctness
+ConformanceResource "1..*" --> "0..*" Constraint : declares
+Constraint "1..*" --> "0..*" TestCase : validated by
+
+' Tests verify conformance
+TestCase "1..*" --> "1..*" ConformanceResource : verifies
+
+@enduml

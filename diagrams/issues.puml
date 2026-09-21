@@ -207,7 +207,16 @@ end note
 ' Project-scoped entities (separate from repository)
 '========================
 package "Project Scope" <<Project>> {
-
+class Project {
+  +id: String
+  +name: String
+  +visibility: Visibility
+  +createdAt: DateTime
+  ..Visibility..
+  PRIVATE
+  INTERNAL
+  PUBLIC
+}
 
 abstract class ProjectItem {
   +id: String
@@ -261,6 +270,7 @@ class FieldDefinition {
   NUMBER
   DATE
   SINGLE_SELECT
+  ITERATION
 }
 
 class Iteration {
@@ -283,27 +293,6 @@ class FieldValue {
   +numberValue: Decimal?
   +dateValue: Date?
 }
-
-note as ProjectNote
-  <b>Project</b>
-  A GitHub Project (v2) for planning
-  and tracking work across repositories.
-  --
-  <b>Attributes:</b>
-  • id: String
-  • name: String
-  • visibility: Visibility
-  • createdAt: DateTime
-  --
-  <b>Visibility:</b>
-  PRIVATE | INTERNAL | PUBLIC
-  --
-  <b>Contains:</b>
-  • ProjectItems (Draft, Issue, PR)
-  • FieldDefinitions (custom fields)
-  • Iterations (sprints)
-end note
-
 
 }
 
@@ -338,14 +327,17 @@ Issue "0..1" <--[bold,#2E7D32] "0..*" Issue : <b>parent / children</b>
 '========================
 ' Cross-scope relationships (Project ↔ Repository)
 '========================
-' Project items reference repository entities
+' Project model: project contains items; item can reference Issue or PR
+Project "1" o-- "*" ProjectItem
 IssueItem "0..1" --> Issue : issue
 PullRequestItem "0..1" --> PullRequest : pullRequest
 
-' Custom fields and iterations
-FieldDefinition "0..*" o-ri- "*" FieldOption : (for SINGLE_SELECT)
-ProjectItem "1" o-ri- "*" FieldValue
-ProjectItem "*" -le-> "0..1" Iteration : assigned
-FieldValue "*" -ri-> "1" FieldDefinition
+' Custom fields: defined on Project, values stored per ProjectItem
+Project "1" o-- "*" FieldDefinition
+Project "1" o-up- "*" Iteration
+FieldDefinition "0..*" o-le- "*" FieldOption : (for SINGLE_SELECT)
+ProjectItem "1" o-le- "*" FieldValue
+ProjectItem "*" --> "0..1" Iteration : assigned
+FieldValue "*" -le-> "1" FieldDefinition
 
 @enduml
